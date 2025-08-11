@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to Speech Converter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        label, select, input {
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        input[type="file"] {
+            padding: 5px;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .audio-player {
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>PDF to Speech Converter</h1>
+        <form id="conversion-form" action="/convert" method="post" enctype="multipart/form-data">
+            <label for="language">Choose Language:</label>
+            <select name="language" id="language" required>
+                <option value="en">English</option>
+                <option value="hi">Hindi</option>
+                <option value="ta">Tamil</option>
+                <option value="ml">Malayalam</option>
+                <option value="te">Telugu</option>
+                <option value="kn">Kannada</option>
+            </select>
+            <label for="pdfs">Upload PDF Files:</label>
+            <input type="file" name="pdfs" id="pdfs" accept=".pdf" multiple required>
+            <button type="submit">Convert to Speech</button>
+        </form>
+        <div class="audio-player" id="audio-player">
+            <!-- Audio player will appear here after conversion -->
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('conversion-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const formData = new FormData(this);
+
+            fetch('/convert', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    let audioPlayerHTML = '';
+                    data.audio_urls.forEach(url => {
+                        audioPlayerHTML += `
+                            <audio controls>
+                                <source src="${url}" type="audio/mp3">
+                                Your browser does not support the audio element.
+                            </audio><br><br>
+                        `;
+                    });
+                    document.getElementById('audio-player').innerHTML = audioPlayerHTML;
+                }
+            })
+            .catch(error => {
+                console.error('Error during conversion:', error);
+                alert('An error occurred during the conversion process. Please try again.');
+            });
+        });
+    </script>
+</body>
+</html>
+
